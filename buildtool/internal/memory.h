@@ -247,7 +247,7 @@ u32 _mem_clear(void **x, u64 size, const str *name, const str *file, u64 line)
         return build_err;
     }
 
-    bzero(*x, size);
+    memset(*x, 0, size);
     LOGTRACEEX(TRUE, file, line,
             logger_stringf("%s[%p] Memory Cleared [%"PRIu64"B]\n", name, *x, size));
 
