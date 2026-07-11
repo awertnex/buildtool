@@ -38,7 +38,7 @@
 #   define bt_mkdir(name) mkdir(name)
 #   define bt_chdir(name) chdir(name)
 #   define bt_stat(name, st) _lstat(name, st)
-#   define bt_chmod(name, n) chmod(name, n)
+#   define bt_chmod(name, n) _lchmod(name, n)
 #elif defined(__linux__) || defined(__linux)
 #   define _GNU_SOURCE
 #   include <sys/time.h>
@@ -73,6 +73,7 @@
 #include <stdarg.h>
 #include <inttypes.h>
 #include <fcntl.h>
+#include <dirent.h>
 #include <sys/stat.h>
 #include <time.h>
 

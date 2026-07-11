@@ -29,8 +29,6 @@
 #include "memory.h"
 #include "platform_shared.h"
 
-#include <dirent.h>
-#include <sys/stat.h>
 #include <sys/wait.h>
 
 /* ---- section: implementation --------------------------------------------- */
