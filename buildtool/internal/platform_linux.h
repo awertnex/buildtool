@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_PLATFORM_LINUX_H
 #define BUILDTOOL_PLATFORM_LINUX_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -27,13 +25,13 @@
  */
 
 #include "common.h"
+#include "logger.h"
+#include "memory.h"
+#include "platform_shared.h"
 
 #include <dirent.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
-
-#include "logger.h"
-#include "memory.h"
 
 /* ---- section: implementation --------------------------------------------- */
 

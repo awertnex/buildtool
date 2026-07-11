@@ -1,3 +1,6 @@
+#ifndef BUILDTOOL_H
+#define BUILDTOOL_H
+
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -21,10 +24,11 @@
  *  SOFTWARE.
  */
 
-#ifndef BUILDTOOL_H
-#define BUILDTOOL_H
-
 /* ---- section: changelog -------------------------------------------------- */
+
+/*  v1.8.7-dev (current):
+ *      - (2026 07 11): Add missing function `retract_path()`
+ */
 
 /*  v1.8.7 (2026 06 07):
  *      - (2026 06 07): fix version, because I released too quickly to check.
@@ -303,7 +307,7 @@
 #define BUILDTOOL_VERSION_MAJOR 1
 #define BUILDTOOL_VERSION_MINOR 8
 #define BUILDTOOL_VERSION_PATCH 7
-#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
+#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_DEV
 
 #define COMPILER "cc"EXE
 #define CMD_MEMB 64

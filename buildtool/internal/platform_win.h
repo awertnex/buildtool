@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_PLATFORM_WIN_H
 #define BUILDTOOL_PLATFORM_WIN_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -27,12 +25,20 @@
  */
 
 #include "common.h"
-
-#include <windows.h>
-#include <direct.h>
-
 #include "logger.h"
 #include "memory.h"
+#include "platform_shared.h"
+
+#include <minwindef.h>
+#include <wtypes.h>
+
+#include <fileapi.h>
+#include <handleapi.h>
+#include <io.h>
+#include <processthreadsapi.h>
+#include <synchapi.h>
+#include <winbase.h>
+#include <winnt.h>
 
 /* ---- section: implementation --------------------------------------------- */
 

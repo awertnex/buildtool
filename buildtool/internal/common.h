@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_COMMON_H
 #define BUILDTOOL_COMMON_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -37,10 +35,10 @@
 #   define SLASH_NATIVE '\\'
 #   define SLASH_NON_NATIVE '/'
 
-#   define bt_mkdir(name) _mkdir(name)
-#   define bt_chdir(name) _chdir(name)
+#   define bt_mkdir(name) mkdir(name)
+#   define bt_chdir(name) chdir(name)
 #   define bt_stat(name, st) _lstat(name, st)
-#   define bt_chmod(name, n) _chmod(name, n)
+#   define bt_chmod(name, n) chmod(name, n)
 #elif defined(__linux__) || defined(__linux)
 #   define _GNU_SOURCE
 #   include <sys/time.h>
@@ -118,12 +116,12 @@ typedef struct bt_buf
 
 /* ---- section: definitions ------------------------------------------------ */
 
+#define ID_CAP          256
+#define PATH_CAP        4096
 #define STRING_MAX      1024
 #define OUT_STRING_MAX  (STRING_MAX + 256)
 #define TIME_STRING_MAX 256
 #define STRINGF_BUFFERS_MAX 8
-#define ID_CAP          256
-#define PATH_CAP        4096
 
 enum file_type_index
 {

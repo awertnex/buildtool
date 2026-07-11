@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_LOGGER_H
 #define BUILDTOOL_LOGGER_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex

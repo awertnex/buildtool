@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_MEMORY_H
 #define BUILDTOOL_MEMORY_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex

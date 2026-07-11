@@ -1,3 +1,6 @@
+#ifndef BUILDTOOL_PLATFORM_H
+#define BUILDTOOL_PLATFORM_H
+
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -21,13 +24,11 @@
  *  SOFTWARE.
  */
 
-#ifndef BUILDTOOL_PLATFORM_H
-#define BUILDTOOL_PLATFORM_H
-
 #include "common.h"
 #include "diagnostics.h"
 #include "logger.h"
 #include "memory.h"
+#include "platform_shared.h"
 
 #if defined(PLATFORM_LINUX)
 #   include "platform_linux.h"
@@ -158,26 +159,6 @@ extern u32 get_path_bin_root_internal(str *path);
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 exec(bt_buf *cmd, str *cmd_name);
-
-/*! @brief append @ref SLASH_NATIVE onto `path` if `path` not ending in @ref SLASH_NATIVE, null (`\n`) terminated.
- *
- *  @remark @ref build_err is set accordingly on failure.
- */
-extern void check_slash(str *path);
-
-/*! @brief change all backslashes (`\`) to slashes ('\').
- *
- *  @remark @ref build_err is set accordingly on failure.
- */
-extern void posix_slash(str *path);
-
-/*! @brief get base name of `path`.
- *
- *  @param size max size of `dst` to use.
- *
- *  @return non-zero on failure and @ref build_err is set accordingly.
- */
-extern u32 get_base_name(const str *path, str *dst, u64 size);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -694,107 +675,6 @@ str *get_path_bin_root(void)
 
     build_err = ERR_SUCCESS;
     return result;
-}
-
-void check_slash(str *path)
-{
-    u64 len = 0;
-
-    if (!path)
-    {
-        build_err = ERR_POINTER_NULL;
-        return;
-    }
-
-    len = strlen(path);
-    if (len >= PATH_CAP - 1)
-    {
-        build_err = ERR_PATH_TOO_LONG;
-        return;
-    }
-
-    if (path[len - 1] == '/' || path[len - 1] == '\\')
-    {
-        build_err = ERR_SUCCESS;
-        return;
-    }
-
-    path[len] = SLASH_NATIVE;
-    path[len + 1] = 0;
-    build_err = ERR_SUCCESS;
-}
-
-void posix_slash(str *path)
-{
-    u64 len = 0, i = 0;
-
-    if (!path)
-    {
-        build_err = ERR_POINTER_NULL;
-        return;
-    }
-
-    len = strlen(path);
-
-    for (i = 0; i < len; ++i)
-    {
-        if (path[i] == '\\')
-            path[i] = '/';
-    }
-
-    build_err = ERR_SUCCESS;
-}
-
-u32 get_base_name(const str *path, str *dst, u64 size)
-{
-    i64 i = 0;
-    u64 len = 0;
-    str path_resolved[PATH_CAP] = {0};
-
-    if (size == 0)
-    {
-        LOGERROR(ERR_SIZE_TOO_SMALL, TRUE,
-                logger_stringf("Failed to Get Base Name of '%s', 'size' Too Small\n", path));
-        return build_err;
-    }
-
-    if (!path || !path[0] || !dst)
-    {
-        LOGERROR(ERR_POINTER_NULL, TRUE,
-                "Failed to Get Base Name, Pointer NULL\n");
-        return build_err;
-    }
-
-    len = strlen(path);
-    if (len >= PATH_CAP - 1)
-    {
-        LOGERROR(ERR_PATH_TOO_LONG, TRUE,
-                logger_stringf("Failed to Get Base Name of '%s', Path Too Long\n", path));
-        return build_err;
-    }
-
-    snprintf(path_resolved, PATH_CAP, "%s", path);
-    posix_slash(path_resolved);
-
-    i = (i64)len - 1;
-    if (path_resolved[i] == '/')
-    {
-        if (i == 0)
-        {
-            dst[0] = '/';
-            build_err = ERR_SUCCESS;
-            return build_err;
-        }
-        else --i;
-    }
-
-    while (i > 0 && path_resolved[i - 1] != '/')
-        --i;
-
-    snprintf(dst, size, "%s", path_resolved + i);
-
-    build_err = ERR_SUCCESS;
-    return build_err;
 }
 
 #endif /* BUILDTOOL_PLATFORM_H */
