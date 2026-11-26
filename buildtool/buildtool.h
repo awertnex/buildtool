@@ -27,7 +27,7 @@
 /* ---- section: changelog -------------------------------------------------- */
 
 /*  v1.8.7-dev (current):
- *      - (2026 07 11): Add missing function `retract_path()`
+ *      - (2026 07 11): add missing function `retract_path()`.
  */
 
 /*  v1.8.7 (2026 06 07):
@@ -54,7 +54,6 @@
  *      - (2026 06 07): make function `build_init()` copy all arguments passed
  *                      so the build command can survive self-rebuild.
  *      - (2026 06 07): first stable version.
->>>>>>> main
  */
 
 /*  v1.8.4-beta (2026 04 29):
@@ -95,7 +94,7 @@
  *                      `bt_chmod()` for platform abstraction
  *      - (2026 01 30): Treat symlinks as files in function `is_file_exists()`
  *      - (2026 01 30): Use proper error-handling for function `readlink()` in
-                        function `get_path_bin_root()`
+ *                      function `get_path_bin_root()`
  *      - (2026 01 30): Truncate string buffer in function `get_path_bin_root()`
  *      - (2026 01 30): Preserve symlinks when using `copy_file()` and
  *                      `copy_dir()`

@@ -94,6 +94,14 @@ extern u64 get_file_contents(const str *name, void **dst, u64 size, b8 terminate
  */
 extern bt_buf get_dir_contents(const str *name);
 
+/*! -- INTERNAL USE ONLY --;
+ *
+ *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
+ *
+ *  @brief apply stats at `stats` to file at `path`.
+ */
+extern void apply_file_stats_internal(const str *path, struct stat *stats);
+
 /*! @brief copy `src` into `dst`, preserve permissions and modification time.
  *
  *  @remark can overwrite files and symlinks.
@@ -512,19 +520,7 @@ u32 copy_file(const str *src, const str *dst)
             break;
     }
 
-    if (stats.st_atim.tv_nsec == 0)
-        stats.st_atim.tv_nsec = 1;
-    else if (stats.st_atim.tv_nsec >= 1000000000L)
-        stats.st_atim.tv_nsec = 1000000000L - 1;
-
-    if (stats.st_mtim.tv_nsec == 0)
-        stats.st_mtim.tv_nsec = 1;
-    else if (stats.st_mtim.tv_nsec >= 1000000000L)
-        stats.st_mtim.tv_nsec = 1000000000L - 1;
-
-    ts[0] = stats.st_atim;
-    ts[1] = stats.st_mtim;
-    utimensat(AT_FDCWD, str_dst, ts, AT_SYMLINK_NOFOLLOW);
+    apply_file_stats_internal(str_dst, &stats);
 
     build_err = ERR_SUCCESS;
     return build_err;
@@ -592,19 +588,7 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
         LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
                 logger_stringf("Failed to Copy Directory Permissions '%s' -> '%s', 'bt_stat()' Failed\n", str_src, str_dst));
 
-    if (stats.st_atim.tv_nsec == 0)
-        stats.st_atim.tv_nsec = 1;
-    else if (stats.st_atim.tv_nsec >= 1000000000L)
-        stats.st_atim.tv_nsec = 1000000000L - 1;
-
-    if (stats.st_mtim.tv_nsec == 0)
-        stats.st_mtim.tv_nsec = 1;
-    else if (stats.st_mtim.tv_nsec >= 1000000000L)
-        stats.st_mtim.tv_nsec = 1000000000L - 1;
-
-    ts[0] = stats.st_atim;
-    ts[1] = stats.st_mtim;
-    utimensat(AT_FDCWD, str_dst, ts, 0);
+    apply_file_stats_internal(str_dst, &stats);
 
     build_err = ERR_SUCCESS;
     return build_err;

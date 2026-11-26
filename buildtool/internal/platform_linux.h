@@ -33,6 +33,25 @@
 
 /* ---- section: implementation --------------------------------------------- */
 
+void apply_file_stats_internal(const str *path, struct stat *stats)
+{
+    struct timespec ts[2] = {0};
+
+    if (stats->st_atim.tv_nsec == 0)
+        stats->st_atim.tv_nsec = 1;
+    else if (stats->st_atim.tv_nsec >= 1000000000L)
+        stats->st_atim.tv_nsec = 1000000000L - 1;
+
+    if (stats->st_mtim.tv_nsec == 0)
+        stats->st_mtim.tv_nsec = 1;
+    else if (stats->st_mtim.tv_nsec >= 1000000000L)
+        stats->st_mtim.tv_nsec = 1000000000L - 1;
+
+    ts[0] = stats->st_atim;
+    ts[1] = stats->st_mtim;
+    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+}
+
 u32 get_path_absolute_internal(const str *path, str *path_real)
 {
     if (!realpath(path, path_real))
