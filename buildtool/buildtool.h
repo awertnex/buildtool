@@ -26,7 +26,7 @@
 
 /* ---- section: changelog -------------------------------------------------- */
 
-/*  v1.8.7-dev (current):
+/*  v1.9.0 (2026 12 03):
  *      - (2026 12 03): add function `make_symlink()`, with 'overwrite' option.
  *      - (2026 07 11): add missing function `retract_path()`.
  */
@@ -305,9 +305,9 @@
 #define BUILDTOOL_VERSION_DEV       "-dev"
 
 #define BUILDTOOL_VERSION_MAJOR 1
-#define BUILDTOOL_VERSION_MINOR 8
-#define BUILDTOOL_VERSION_PATCH 7
-#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_DEV
+#define BUILDTOOL_VERSION_MINOR 9
+#define BUILDTOOL_VERSION_PATCH 0
+#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
 
 #define COMPILER "cc"EXE
 #define CMD_MEMB 64
