@@ -27,6 +27,7 @@
 /* ---- section: changelog -------------------------------------------------- */
 
 /*  v1.8.7-dev (current):
+ *      - (2026 12 03): add function `make_symlink()`, with 'overwrite' option.
  *      - (2026 07 11): add missing function `retract_path()`.
  */
 
@@ -434,7 +435,7 @@ static void print_version(void);
 
 u32 build_init(int argc, char **argv, const str *build_src_name, const str *build_bin_name)
 {
-    u32 i = 0;
+    int i = 0;
 
     if (find_token("help", argc, argv))
         help();

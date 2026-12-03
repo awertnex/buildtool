@@ -66,6 +66,16 @@ extern u32 make_dir(const str *path);
  */
 extern int change_dir(const str *path);
 
+/*! @brief make symbolic link to `from` named `to`.
+ *
+ *  @param overwrite enable/disable overwriting symlink if exists.
+ *
+ *  @remark failure includes "link already exists".
+ *
+ *  @return non-zero on failure and @ref build_err is set accordingly.
+ */
+extern u32 make_symlink(const str *from, const str *to, b8 overwrite);
+
 /*! @brief get file type of `name` and store in `type`.
  *
  *  @param type pointer to u32 to store file type,
@@ -277,6 +287,34 @@ int change_dir(const str *path)
     return success;
 }
 
+u32 make_symlink(const str *from, const str *to, b8 overwrite)
+{
+    if (overwrite && is_file_exists(to, FALSE) == ERR_SUCCESS)
+        remove(to);
+
+    if (symlink(from, to) == 0)
+    {
+        LOGTRACE(FALSE,
+                logger_stringf("Symlink Created '%s' -> '%s'\n", from, to));
+        build_err = ERR_SUCCESS;
+        return build_err;
+    }
+
+    switch (errno)
+    {
+        case EEXIST:
+            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
+                    logger_stringf("Failed to Create Symlink '%s' -> '%s', Symlink Already Exists\n", from, to));
+            break;
+
+        default:
+            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
+                    logger_stringf("Failed to Create Symlink '%s' -> '%s'\n", from, to));
+    }
+
+    return build_err;
+}
+
 u32 get_file_type(const str *name, u32 *type)
 {
     struct stat stats = {0};
@@ -439,7 +477,6 @@ u32 copy_file(const str *src, const str *dst)
     u64 len = 0;
     u32 file_type = 0;
     struct stat stats = {0};
-    struct timespec ts[2] = {0};
 
     if (is_file_exists(src, TRUE) != ERR_SUCCESS)
             return build_err;
@@ -535,7 +572,6 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
     str out_dir[PATH_CAP] = {0};
     u64 i = 0;
     struct stat stats = {0};
-    struct timespec ts[2] = {0};
 
     if (is_dir_exists(src, TRUE) != ERR_SUCCESS)
         return build_err;
