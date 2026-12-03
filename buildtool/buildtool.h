@@ -324,7 +324,8 @@ enum build_flag
 
 /* ---- section: declarations ----------------------------------------------- */
 
-/*! @brief project root directory.
+/**
+ *  @brief project root directory.
  *
  *  @remark called from @ref build_init() to change current working dirctory.
  */
@@ -342,7 +343,8 @@ static bt_buf args = {0};
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! @brief initialize build.
+/**
+ *  @brief initialize build.
  *
  *  - allocate resources for @ref cmd_internal and other internals.
  *  - parse commands in `argv`, with no particular order:
@@ -369,13 +371,15 @@ static u32 build_init(int argc, char **argv, const str *build_src_name, const st
 
 static u32 is_build_source_changed(void);
 
-/*! @remark can force-terminate process.
+/**
+ *  @remark can force-terminate process.
  *
  *  @param should_rebuild enable/disable re-building application after building self.
  */
 static void self_rebuild(char **argv, b8 should_rebuild);
 
-/*! @brief allocate, load, execute and free a command as variadic arguments.
+/**
+ *  @brief allocate, load, execute and free a command as variadic arguments.
  *
  *  @param n number of arguments passed.
  *  @param ... strings to pass into build command.
@@ -386,13 +390,15 @@ static void self_rebuild(char **argv, b8 should_rebuild);
  */
 static u32 cmd_exec(u64 n, ...);
 
-/*! @brief allocate resources for `cmd` if not initialized.
+/**
+ *  @brief allocate resources for `cmd` if not initialized.
  *
  *  @param cmd cmd to initialize, if `NULL`, @ref cmd_internal is used.
  */
 static void cmd_init(bt_buf *cmd);
 
-/*! @brief push arguments to the build command.
+/**
+ *  @brief push arguments to the build command.
  *
  *  @param cmd cmd to push to, if `NULL`, @ref cmd_internal is used.
  *
@@ -400,7 +406,8 @@ static void cmd_init(bt_buf *cmd);
  */
 static void cmd_push(bt_buf *cmd, const str *string);
 
-/*! @brief finalize build command for execution.
+/**
+ *  @brief finalize build command for execution.
  *
  *  @param cmd cmd to finalize, if `NULL`, @ref cmd_internal is used.
  *
@@ -410,19 +417,22 @@ static void cmd_ready(bt_buf *cmd);
 
 static void cmd_free(bt_buf *cmd);
 
-/*! @remark can force-terminate process.
+/**
+ *  @remark can force-terminate process.
  *
  *  @param cmd cmd to show, if `NULL`, @ref cmd_internal is used.
  */
 static void cmd_fail(bt_buf *cmd);
 
-/*! @brief show build command in list format.
+/**
+ *  @brief show build command in list format.
  *
  *  @param cmd cmd to show, if `NULL`, @ref cmd_internal is used.
  */
 static void cmd_show(bt_buf *cmd);
 
-/*! @brief show build command in raw format.
+/**
+ *  @brief show build command in raw format.
  *
  *  @param cmd cmd to show, if `NULL`, @ref cmd_internal is used.
  */

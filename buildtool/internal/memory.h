@@ -52,7 +52,8 @@
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param size size in bytes.
  *  @param name pointer name (for logging).
@@ -61,7 +62,8 @@
  */
 extern u32 mem_alloc_internal(void **x, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param memb number of members.
  *  @param size member size in bytes.
@@ -71,14 +73,16 @@ extern u32 mem_alloc_internal(void **x, u64 size, const str *name, const str *fi
  */
 extern u32 mem_alloc_memb_internal(void **x, u64 memb, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param size size in bytes.
  *  @param name pointer name (for logging).
  */
 extern void mem_free_internal(void **x, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param memb number of members.
  *  @param size member size in bytes.
@@ -88,13 +92,15 @@ extern void mem_free_internal(void **x, u64 size, const str *name, const str *fi
  */
 extern u32 mem_alloc_buf_internal(bt_buf *x, u64 memb, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param name pointer name (for logging).
  */
 extern void mem_free_buf_internal(bt_buf *x, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param size size in bytes.
  *  @param name pointer name (for logging).

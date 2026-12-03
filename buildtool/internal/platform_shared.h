@@ -28,25 +28,29 @@
 #include "diagnostics.h"
 #include "logger.h"
 
-/*! @brief append @ref SLASH_NATIVE onto `path` if `path` not ending in @ref SLASH_NATIVE, null (`\n`) terminated.
+/**
+ *  @brief append @ref SLASH_NATIVE onto `path` if `path` not ending in @ref SLASH_NATIVE, null (`\n`) terminated.
  *
  *  @remark @ref build_err is set accordingly on failure.
  */
 extern void check_slash(str *path);
 
-/*! @brief change all backslashes (`\`) to slashes ('\').
+/**
+ *  @brief change all backslashes (`\`) to slashes ('\').
  *
  *  @remark @ref build_err is set accordingly on failure.
  */
 extern void posix_slash(str *path);
 
-/*! @brief get `path` retracted to its parent directory.
+/**
+ *  @brief get `path` retracted to its parent directory.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 retract_path(str *path);
 
-/*! @brief get base name of `path`.
+/**
+ *  @brief get base name of `path`.
  *
  *  @param size max size of `dst` to use.
  *

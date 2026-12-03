@@ -89,7 +89,8 @@
 #define ERR_DIR_EMPTY                   4155
 #define ERR_SYMLINK_CREATE_FAIL         4156
 
-/*! @brief global variable for build-specific error codes.
+/**
+ *  @brief global variable for build-specific error codes.
  *
  *  @remark must be declared by the user if not including @ref build.h.
  */

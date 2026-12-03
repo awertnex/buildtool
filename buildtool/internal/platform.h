@@ -38,23 +38,27 @@
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! @param log enable/disable logging.
+/**
+ *  @param log enable/disable logging.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 is_file_exists(const str *name, b8 log);
 
-/*! @return non-zero on failure and @ref build_err is set accordingly.
+/**
+ *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 is_dir(const str *name);
 
-/*! @param log enable/disable logging.
+/**
+ *  @param log enable/disable logging.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 is_dir_exists(const str *name, b8 log);
 
-/*! @brief make directory `path` if it doesn't exist.
+/**
+ *  @brief make directory `path` if it doesn't exist.
  *
  *  @remark failure includes "directory already exists".
  *
@@ -62,11 +66,13 @@ extern u32 is_dir_exists(const str *name, b8 log);
  */
 extern u32 make_dir(const str *path);
 
-/*! @brief change current working directory.
+/**
+ *  @brief change current working directory.
  */
 extern int change_dir(const str *path);
 
-/*! @brief make symbolic link to `from` named `to`.
+/**
+ *  @brief make symbolic link to `from` named `to`.
  *
  *  @param overwrite enable/disable overwriting symlink if exists.
  *
@@ -76,7 +82,8 @@ extern int change_dir(const str *path);
  */
 extern u32 make_symlink(const str *from, const str *to, b8 overwrite);
 
-/*! @brief get file type of `name` and store in `type`.
+/**
+ *  @brief get file type of `name` and store in `type`.
  *
  *  @param type pointer to u32 to store file type,
  *  can be one of the enum values at @ref file_type_index.
@@ -87,7 +94,8 @@ extern u32 make_symlink(const str *from, const str *to, b8 overwrite);
  */
 extern u32 get_file_type(const str *name, u32 *type);
 
-/*! @param dst pointer to `NULL` buffer to store file contents.
+/**
+ *  @param dst pointer to `NULL` buffer to store file contents.
  *  @remark `dst` is allocated file size, + 1 if `terminate` is `TRUE`.
  *
  *  @param format read file `name` using `format` (@ref fopen() parameter).
@@ -98,21 +106,24 @@ extern u32 get_file_type(const str *name, u32 *type);
  */
 extern u64 get_file_contents(const str *name, void **dst, u64 size, b8 terminate);
 
-/*! @brief get directory entries at `name`.
+/**
+ *  @brief get directory entries at `name`.
  *
  *  @return `(bt_buf){0}` on failure and @ref build_err is set accordingly.
  */
 extern bt_buf get_dir_contents(const str *name);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @brief apply stats at `stats` to file at `path`.
  */
 extern void apply_file_stats_internal(const str *path, struct stat *stats);
 
-/*! @brief copy `src` into `dst`, preserve permissions and modification time.
+/**
+ *  @brief copy `src` into `dst`, preserve permissions and modification time.
  *
  *  @remark can overwrite files and symlinks.
  *
@@ -120,7 +131,8 @@ extern void apply_file_stats_internal(const str *path, struct stat *stats);
  */
 extern u32 copy_file(const str *src, const str *dst);
 
-/*! @brief copy `src` into `dst`, preserve all permissions and modification times.
+/**
+ *  @brief copy `src` into `dst`, preserve all permissions and modification times.
  *
  *  @param contents_only
  *      TRUE: copy directory contents of `src` and place inside `dst`.
@@ -132,17 +144,19 @@ extern u32 copy_file(const str *src, const str *dst);
  */
 extern u32 copy_dir(const str *src, const str *dst, b8 contents_only);
 
-/*! @brief get calloc'd string of resolved `name`.
+/**
+ *  @brief get calloc'd string of resolved `name`.
  *
  *  @return `NULL` on failure and @ref build_err is set accordingly.
  */
 extern str *get_path_absolute(const str *name);
 
-/*! -- INTERNAL USE ONLY --;
- *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
- *
+/**
  *  @brief get real path.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @param path relative path.
  *  @param path_real result/canonical `path`, ending with slash (`/`).
@@ -151,25 +165,28 @@ extern str *get_path_absolute(const str *name);
  */
 extern u32 get_path_absolute_internal(const str *path, str *path_real);
 
-/*! @brief get calloc'd string of executable's path, slash (`/`) and null (`\0`) terminated.
+/**
+ *  @brief get calloc'd string of executable's path, slash (`/`) and null (`\0`) terminated.
  *
  *  @return `NULL` on failure and @ref build_err is set accordingly.
  */
 extern str *get_path_bin_root(void);
 
-/*! -- INTERNAL USE ONLY --;
- *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
- *
+/**
  *  @brief get current path of binary/executable, assign allocated path string to `path`.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 get_path_bin_root_internal(str *path);
 
-/*! @brief execute command in a separate child process (based on @ref execvp()).
+/**
+ *  @brief execute command in a separate child process (based on @ref execvp()).
  *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @param cmd command and args to execute.
  *  @param cmd_name command name (for logging).

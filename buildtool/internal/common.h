@@ -137,7 +137,8 @@ enum file_type_index
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! @brief write temporary formatted string.
+/**
+ *  @brief write temporary formatted string.
  *
  *  @remark use temporary static buffers internally.
  *  @remark inspired by Raylib: `github.com/raysan5/raylib`: `raylib/src/rtext.c/TextFormat()`.
@@ -146,13 +147,15 @@ enum file_type_index
  */
 extern str *stringf(const str *format, ...);
 
-/*! @brief compare `arg` to any of `argv` entries.
+/**
+ *  @brief compare `arg` to any of `argv` entries.
  *
  *  @return `argc` of match if found, 0 otherwise.
  */
 extern u64 find_token(str *arg, int argc, str **argv);
 
-/*! @brief get time string with max length of @ref TIME_STRING_MAX as per `format`
+/**
+ *  @brief get time string with max length of @ref TIME_STRING_MAX as per `format`
  *  and load into `dst`.
  */
 extern void get_time_str(str *dst, const str *format);
