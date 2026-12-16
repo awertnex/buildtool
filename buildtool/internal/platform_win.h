@@ -42,23 +42,33 @@
 
 /* ---- section: implementation --------------------------------------------- */
 
-void apply_file_stats_internal(const str *path, struct stat *stats)
+u32 apply_file_stats_internal(const str *src, const str *dst)
 {
-    struct timespec ts[2] = {0};
+    (void)src;
+    (void)dst;
+    return build_err;
+}
 
-    if (stats->st_atime == 0)
-        stats->st_atime = 1;
-    else if (stats->st_atime >= 1000000000L)
-        stats->st_atime = 1000000000L - 1;
+u32 copy_file_internal(const str *src, const str *dst)
+{
+    (void)src;
+    (void)dst;
+    return build_err;
+}
 
-    if (stats->st_mtime == 0)
-        stats->st_mtime = 1;
-    else if (stats->st_mtime >= 1000000000L)
-        stats->st_mtime = 1000000000L - 1;
+u32 copy_symlink_internal(const str *src, const str *dst)
+{
+    (void)src;
+    (void)dst;
+    return build_err;
+}
 
-    ts[0] = stats->st_atime;
-    ts[1] = stats->st_mtime;
-    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+u32 make_symlink(const str *from, const str *to, b8 overwrite)
+{
+    LOGWARNING(ERR_SYMLINK_CREATE_FAIL,
+            TRUE,
+            "Failed to Create Symlink, Symlink Not Supported on Platform: Windows\n");
+    return build_err;
 }
 
 u32 get_path_absolute_internal(const str *path, str *path_real)
