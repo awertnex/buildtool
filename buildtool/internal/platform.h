@@ -256,12 +256,12 @@ u32 copy_file(const str *src, const str *dst)
     switch (file_type)
     {
         case FILE_TYPE_REG:
-            if (copy_file_internal(src, dst) != ERR_SUCCESS)
+            if (copy_file_internal(src, str_dst) != ERR_SUCCESS)
                 return build_err;
             break;
 
         case FILE_TYPE_LNK:
-            if (copy_symlink_internal(src, dst) != ERR_SUCCESS)
+            if (copy_symlink_internal(src, str_dst) != ERR_SUCCESS)
                 return build_err;
             break;
     }
