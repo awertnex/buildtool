@@ -159,8 +159,8 @@
 
 #define BUILDTOOL_VERSION_MAJOR 1
 #define BUILDTOOL_VERSION_MINOR 10
-#define BUILDTOOL_VERSION_PATCH 0
-#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_DEV
+#define BUILDTOOL_VERSION_PATCH 1
+#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
 
 #define COMPILER "cc"EXE
 #define CMD_MEMB 64
@@ -664,7 +664,9 @@ void print_version(void)
 
 /* ---- section: changelog -------------------------------------------------- */
 
-/*  v1.10.0-dev (current):
+/*  v1.10.1 (2026 12 16):
+ *      - (2026 12 16): fix file copying when specifying a destination directory
+ *                      instead of destination file.
  */
 
 /*  v1.10.0 (2026 12 16):
