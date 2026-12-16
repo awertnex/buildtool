@@ -33,23 +33,124 @@
 
 /* ---- section: implementation --------------------------------------------- */
 
-void apply_file_stats_internal(const str *path, struct stat *stats)
+u32 apply_file_stats_internal(const str *src, const str *dst)
 {
+    struct stat stats = {0};
     struct timespec ts[2] = {0};
 
-    if (stats->st_atim.tv_nsec == 0)
-        stats->st_atim.tv_nsec = 1;
-    else if (stats->st_atim.tv_nsec >= 1000000000L)
-        stats->st_atim.tv_nsec = 1000000000L - 1;
+    if (bt_stat(src, &stats) == 0)
+        bt_chmod(dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
+    else
+    {
+        LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
+                logger_stringf("Failed to Apply File Stats '%s' -> '%s', 'bt_stat()' Failed\n", src, dst));
+        return build_err;
+    }
 
-    if (stats->st_mtim.tv_nsec == 0)
-        stats->st_mtim.tv_nsec = 1;
-    else if (stats->st_mtim.tv_nsec >= 1000000000L)
-        stats->st_mtim.tv_nsec = 1000000000L - 1;
+    if (stats.st_atim.tv_nsec == 0)
+        stats.st_atim.tv_nsec = 1;
+    else if (stats.st_atim.tv_nsec >= 1000000000L)
+        stats.st_atim.tv_nsec = 1000000000L - 1;
 
-    ts[0] = stats->st_atim;
-    ts[1] = stats->st_mtim;
-    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+    if (stats.st_mtim.tv_nsec == 0)
+        stats.st_mtim.tv_nsec = 1;
+    else if (stats.st_mtim.tv_nsec >= 1000000000L)
+        stats.st_mtim.tv_nsec = 1000000000L - 1;
+
+    ts[0] = stats.st_atim;
+    ts[1] = stats.st_mtim;
+    utimensat(AT_FDCWD, dst, ts, AT_SYMLINK_NOFOLLOW);
+}
+
+u32 copy_file_internal(const str *src, const str *dst)
+{
+    str *in_file = NULL;
+    FILE *out_file = NULL;
+    u64 len = 0;
+
+    if ((out_file = fopen(dst, "wb")) == NULL)
+    {
+        LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
+                logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, dst));
+        return build_err;
+    }
+
+    len = get_file_contents(src, (void*)&in_file, 1, FALSE);
+    if (build_err != ERR_SUCCESS || !in_file)
+    {
+        fclose(out_file);
+        return build_err;
+    }
+
+    fwrite(in_file, 1, len, out_file);
+
+    LOGTRACE(FALSE,
+            logger_stringf("File Copied '%s' -> '%s'\n", src, dst));
+
+    fclose(out_file);
+    mem_free((void*)&in_file, len, "copy_file().in_file");
+
+    if (apply_file_stats_internal(src, dst) != ERR_SUCCESS)
+        return build_err;
+
+    build_err = ERR_SUCCESS;
+    return build_err;
+}
+
+u32 copy_symlink_internal(const str *src, const str *dst)
+{
+    str str_lnk[PATH_CAP] = {0}; /* store symlink's link in this buffer */
+
+    if (readlink(src, str_lnk, PATH_CAP - 1) < 1)
+    {
+        LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
+                logger_stringf("Failed to Copy Symlink '%s' -> '%s'\n", src, dst));
+        return build_err;
+    }
+
+    str_lnk[strnlen(str_lnk, PATH_CAP - 1)] = '\0';
+
+    if (is_file_exists(dst, FALSE) == ERR_SUCCESS)
+        remove(dst);
+
+    symlink(str_lnk, dst);
+
+    LOGTRACE(FALSE,
+            logger_stringf("Symlink Copied '%s' -> '%s'\n", src, dst));
+
+    if (apply_file_stats_internal(src, dst) != ERR_SUCCESS)
+        return build_err;
+
+    build_err = ERR_SUCCESS;
+    return build_err;
+}
+
+u32 make_symlink(const str *from, const str *to, b8 overwrite)
+{
+    if (overwrite && is_file_exists(to, FALSE) == ERR_SUCCESS)
+        remove(to);
+
+    if (symlink(from, to) == 0)
+    {
+        LOGTRACE(FALSE,
+                logger_stringf("Symlink Created '%s' -> '%s'\n", from, to));
+        build_err = ERR_SUCCESS;
+        return build_err;
+    }
+
+    switch (errno)
+    {
+        case EEXIST:
+            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
+                    logger_stringf("Failed to Create Symlink '%s' -> '%s', Symlink Already Exists\n", from, to));
+            break;
+
+        default:
+            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
+                    logger_stringf("Failed to Create Symlink '%s' -> '%s'\n", from, to));
+    }
+
+    return build_err;
 }
 
 u32 get_path_absolute_internal(const str *path, str *path_real)

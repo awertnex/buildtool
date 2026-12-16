@@ -35,10 +35,9 @@
 #   define SLASH_NATIVE '\\'
 #   define SLASH_NON_NATIVE '/'
 
+#   define bt_stat(name, stats) stat(name, stats)
+#   define bt_chmod(name, mod) chmod(name, mod)
 #   define bt_mkdir(name) mkdir(name)
-#   define bt_chdir(name) chdir(name)
-#   define bt_stat(name, st) _lstat(name, st)
-#   define bt_chmod(name, n) _lchmod(name, n)
 #elif defined(__linux__) || defined(__linux)
 #   define _GNU_SOURCE
 #   include <sys/time.h>
@@ -51,10 +50,9 @@
 #   define SLASH_NATIVE '/'
 #   define SLASH_NON_NATIVE '\\'
 
-#   define bt_mkdir(name) mkdir(name, 0755)
-#   define bt_chdir(name) chdir(name)
-#   define bt_stat(name, st) lstat(name, st)
-#   define bt_chmod(name, n) lchmod(name, n)
+#   define bt_stat(name, stats) lstat(name, stats)
+#   define bt_chmod(name, mod) lchmod(name, mod)
+#   define bt_mkdir(name) mkdir(name, 755)
 #endif /* PLATFORM */
 
 #if defined(__STDC_VERSION__)

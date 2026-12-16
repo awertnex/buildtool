@@ -30,32 +30,13 @@
 #include "memory.h"
 #include "platform_shared.h"
 
-#if defined(PLATFORM_LINUX)
+#ifdef PLATFORM_LINUX
 #   include "platform_linux.h"
 #else
 #   include "platform_win.h"
 #endif /* PLATFORM */
 
 /* ---- section: signatures ------------------------------------------------- */
-
-/**
- *  @param log enable/disable logging.
- *
- *  @return non-zero on failure and @ref build_err is set accordingly.
- */
-extern u32 is_file_exists(const str *name, b8 log);
-
-/**
- *  @return non-zero on failure and @ref build_err is set accordingly.
- */
-extern u32 is_dir(const str *name);
-
-/**
- *  @param log enable/disable logging.
- *
- *  @return non-zero on failure and @ref build_err is set accordingly.
- */
-extern u32 is_dir_exists(const str *name, b8 log);
 
 /**
  *  @brief make directory `path` if it doesn't exist.
@@ -95,32 +76,41 @@ extern u32 make_symlink(const str *from, const str *to, b8 overwrite);
 extern u32 get_file_type(const str *name, u32 *type);
 
 /**
- *  @param dst pointer to `NULL` buffer to store file contents.
- *  @remark `dst` is allocated file size, + 1 if `terminate` is `TRUE`.
+ *  @brief apply `src` metadata and permissions to `dst`.
  *
- *  @param format read file `name` using `format` (@ref fopen() parameter).
- *  @param terminate enable/disable null (`\0`) termination.
- *
- *  @return file size in bytes.
- *  @return 0 on failure and @ref build_err is set accordingly.
- */
-extern u64 get_file_contents(const str *name, void **dst, u64 size, b8 terminate);
-
-/**
- *  @brief get directory entries at `name`.
- *
- *  @return `(bt_buf){0}` on failure and @ref build_err is set accordingly.
- */
-extern bt_buf get_dir_contents(const str *name);
-
-/**
  *  @internal
  *
  *  implemented in `platform_<PLATFORM>.h`.
  *
- *  @brief apply stats at `stats` to file at `path`.
+ *  @return non-zero on failure and @ref build_err is set accordingly.
  */
-extern void apply_file_stats_internal(const str *path, struct stat *stats);
+u32 apply_file_stats_internal(const str *src, const str *dst);
+
+/**
+ *  @brief copy `src` into `dst`, preserve permissions and modification time.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
+ *
+ *  @remark can overwrite files and symlinks.
+ *
+ *  @return non-zero on failure and @ref build_err is set accordingly.
+ */
+u32 copy_file_internal(const str *src, const str *dst);
+
+/**
+ *  @brief copy symilnk `src` into `dst`, preserve permissions and modification time.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
+ *
+ *  @remark can overwrite files and symlinks.
+ *
+ *  @return non-zero on failure and @ref build_err is set accordingly.
+ */
+u32 copy_symlink_internal(const str *src, const str *dst);
 
 /**
  *  @brief copy `src` into `dst`, preserve permissions and modification time.
@@ -150,20 +140,6 @@ extern u32 copy_dir(const str *src, const str *dst, b8 contents_only);
  *  @return `NULL` on failure and @ref build_err is set accordingly.
  */
 extern str *get_path_absolute(const str *name);
-
-/**
- *  @brief get real path.
- *
- *  @internal
- *
- *  implemented in `platform_<PLATFORM>.h`.
- *
- *  @param path relative path.
- *  @param path_real result/canonical `path`, ending with slash (`/`).
- *
- *  @return non-zero on failure and @ref build_err is set accordingly.
- */
-extern u32 get_path_absolute_internal(const str *path, str *path_real);
 
 /**
  *  @brief get calloc'd string of executable's path, slash (`/`) and null (`\0`) terminated.
@@ -197,81 +173,6 @@ extern u32 exec(bt_buf *cmd, str *cmd_name);
 
 /* ---- section: implementation --------------------------------------------- */
 
-u32 is_file_exists(const str *name, b8 log)
-{
-    struct stat stats = {0};
-    if (bt_stat(name, &stats) == 0)
-    {
-        if (S_ISREG(stats.st_mode) || S_ISLNK(stats.st_mode))
-            build_err = ERR_SUCCESS;
-        else
-        {
-            if (log)
-                LOGERROR(ERR_IS_NOT_FILE, TRUE,
-                        logger_stringf("'%s' is Not a File\n", name));
-            else
-                build_err = ERR_IS_NOT_FILE;
-        }
-    }
-    else
-    {
-        if (log)
-            LOGERROR(ERR_FILE_NOT_FOUND, TRUE,
-                    logger_stringf("File '%s' Not Found\n", name));
-        else
-            build_err = ERR_FILE_NOT_FOUND;
-    }
-
-    return build_err;
-}
-
-u32 is_dir(const str *name)
-{
-    struct stat stats = {0};
-
-    if (is_dir_exists(name, FALSE) != ERR_SUCCESS)
-        return build_err;
-
-    if (bt_stat(name, &stats) == 0)
-    {
-        if (S_ISDIR(stats.st_mode))
-            build_err = ERR_SUCCESS;
-        else
-            build_err = ERR_IS_NOT_DIR;
-    }
-    else
-        build_err = ERR_DIR_NOT_FOUND;
-
-    return build_err;
-}
-
-u32 is_dir_exists(const str *name, b8 log)
-{
-    struct stat stats = {0};
-    if (bt_stat(name, &stats) == 0)
-    {
-        if (S_ISDIR(stats.st_mode))
-            build_err = ERR_SUCCESS;
-        else
-        {
-            if (log)
-                LOGERROR(ERR_IS_NOT_DIR, TRUE,
-                        logger_stringf("'%s' is Not a Directory\n", name));
-            else
-                build_err = ERR_IS_NOT_DIR;
-        }
-    }
-    else
-    {
-        if (log)
-            LOGERROR(ERR_DIR_NOT_FOUND, TRUE,
-                    logger_stringf("Directory '%s' Not Found\n", name));
-        else build_err = ERR_DIR_NOT_FOUND;
-    }
-
-    return build_err;
-}
-
 u32 make_dir(const str *path)
 {
     if (bt_mkdir(path) == 0)
@@ -298,38 +199,10 @@ u32 make_dir(const str *path)
 
 int change_dir(const str *path)
 {
-    int success = bt_chdir(path);
+    int success = chdir(path);
     LOGTRACE(TRUE,
             logger_stringf("Working Directory Changed to '%s'\n", path));
     return success;
-}
-
-u32 make_symlink(const str *from, const str *to, b8 overwrite)
-{
-    if (overwrite && is_file_exists(to, FALSE) == ERR_SUCCESS)
-        remove(to);
-
-    if (symlink(from, to) == 0)
-    {
-        LOGTRACE(FALSE,
-                logger_stringf("Symlink Created '%s' -> '%s'\n", from, to));
-        build_err = ERR_SUCCESS;
-        return build_err;
-    }
-
-    switch (errno)
-    {
-        case EEXIST:
-            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
-                    logger_stringf("Failed to Create Symlink '%s' -> '%s', Symlink Already Exists\n", from, to));
-            break;
-
-        default:
-            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
-                    logger_stringf("Failed to Create Symlink '%s' -> '%s'\n", from, to));
-    }
-
-    return build_err;
 }
 
 u32 get_file_type(const str *name, u32 *type)
@@ -339,8 +212,10 @@ u32 get_file_type(const str *name, u32 *type)
     {
         if (S_ISREG(stats.st_mode))
             *type = FILE_TYPE_REG;
+#ifdef PLATFORM_LINUX
         else if (S_ISLNK(stats.st_mode))
             *type = FILE_TYPE_LNK;
+#endif /* PLATFORM_LINUX */
         else if (S_ISDIR(stats.st_mode))
             *type = FILE_TYPE_DIR;
         else if (S_ISCHR(stats.st_mode))
@@ -358,142 +233,10 @@ u32 get_file_type(const str *name, u32 *type)
     return build_err;
 }
 
-u64 get_file_contents(const str *name, void **dst, u64 size, b8 terminate)
-{
-    FILE *file = NULL;
-    u64 cursor = 0, len = 0;
-
-    if (is_file_exists(name, TRUE) != ERR_SUCCESS)
-            return 0;
-
-    if ((file = fopen(name, "rb")) == NULL)
-    {
-        LOGERROR(ERR_FILE_OPEN_FAIL, TRUE,
-                logger_stringf("Failed to Open File '%s'\n", name));
-        return 0;
-    }
-
-    fseek(file, 0, SEEK_END);
-    len = ftell(file);
-    fseek(file, 0, SEEK_SET);
-
-    if (mem_alloc(dst, len + (terminate ? 1 : 0),
-                "get_file_contents().dst") != ERR_SUCCESS)
-        goto cleanup;
-
-    cursor = fread(*dst, size, len, file);
-
-    fclose(file);
-    if (terminate) ((u8*)(*dst))[len] = 0;
-    build_err = ERR_SUCCESS;
-    return cursor;
-
-cleanup:
-
-    if (file) fclose(file);
-    return 0;
-}
-
-bt_buf get_dir_contents(const str *name)
-{
-    bt_buf nobuf = {0};
-    str *dir_name_absolute = NULL;
-    str dir_name_absolute_usable[PATH_CAP] = {0};
-    str entry_name_full[PATH_CAP] = {0};
-    DIR *dir = NULL;
-    struct dirent *entry = {0};
-    bt_buf contents = {0};
-    u64 i = 0;
-
-    if (!name)
-    {
-        build_err = ERR_POINTER_NULL;
-        return nobuf;
-    }
-
-    if (is_dir_exists(name, TRUE) != ERR_SUCCESS)
-        return nobuf;
-
-    dir_name_absolute = get_path_absolute(name);
-    if (!dir_name_absolute)
-        goto cleanup;
-
-    snprintf(dir_name_absolute_usable, PATH_CAP, "%s", dir_name_absolute);
-
-    dir = opendir(dir_name_absolute);
-    if (!dir)
-    {
-        build_err = ERR_DIR_OPEN_FAIL;
-        goto cleanup;
-    }
-
-    while ((entry = readdir(dir)) != NULL)
-        ++contents.memb;
-
-    /* subtract for '.' and '..' */
-    contents.memb -= 2;
-
-    if (!contents.memb)
-    {
-        closedir(dir);
-        if (dir_name_absolute)
-            mem_free((void*)&dir_name_absolute, strlen(dir_name_absolute),
-                    "get_dir_contents().dir_name_absolute");
-        mem_free_buf((void*)&contents, "get_dir_contents().dir_contents");
-
-        build_err = ERR_DIR_EMPTY;
-        return nobuf;
-    }
-
-    if (mem_alloc_buf(&contents, contents.memb,
-                ID_CAP, "get_dir_contents().dir_contents") != ERR_SUCCESS)
-        goto cleanup;
-
-    rewinddir(dir);
-    i = 0;
-    while ((entry = readdir(dir)) != NULL)
-    {
-        if (!strncmp(entry->d_name, ".\0", 2) ||
-                !strncmp(entry->d_name, "..\0", 3))
-            continue;
-
-        contents.i[i] = (u8*)contents.buf + i * ID_CAP;
-        memcpy(contents.i[i], entry->d_name, ID_CAP - 1);
-        snprintf(entry_name_full, PATH_CAP, "%s%s", dir_name_absolute_usable, entry->d_name);
-
-        if (is_dir(entry_name_full) == ERR_SUCCESS)
-            check_slash(contents.i[i]);
-        ++i;
-    }
-
-    closedir(dir);
-    mem_free((void*)&dir_name_absolute, strlen(dir_name_absolute),
-            "get_dir_contents().dir_name_absolute");
-
-    build_err = ERR_SUCCESS;
-    return contents;
-
-cleanup:
-
-    if (dir)
-        closedir(dir);
-
-    if (dir_name_absolute)
-        mem_free((void*)&dir_name_absolute, strlen(dir_name_absolute),
-                "get_dir_contents().dir_name_absolute");
-    mem_free_buf((void*)&contents, "get_dir_contents().dir_contents");
-    return nobuf;
-}
-
 u32 copy_file(const str *src, const str *dst)
 {
     str str_dst[PATH_CAP] = {0};
-    str str_lnk[PATH_CAP] = {0}; /* if is symlink, store symlink's link in this buffer */
-    str *in_file = NULL;
-    FILE *out_file = NULL;
-    u64 len = 0;
     u32 file_type = 0;
-    struct stat stats = {0};
 
     if (is_file_exists(src, TRUE) != ERR_SUCCESS)
             return build_err;
@@ -513,68 +256,15 @@ u32 copy_file(const str *src, const str *dst)
     switch (file_type)
     {
         case FILE_TYPE_REG:
-            if ((out_file = fopen(str_dst, "wb")) == NULL)
-            {
-                LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
-                        logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, str_dst));
+            if (copy_file_internal(src, dst) != ERR_SUCCESS)
                 return build_err;
-            }
-
-            len = get_file_contents(src, (void*)&in_file, 1, FALSE);
-            if (build_err != ERR_SUCCESS || !in_file)
-            {
-                fclose(out_file);
-                return build_err;
-            }
-
-            fwrite(in_file, 1, len, out_file);
-
-            LOGTRACE(FALSE,
-                    logger_stringf("File Copied '%s' -> '%s'\n", src, str_dst));
-
-            fclose(out_file);
-            mem_free((void*)&in_file, len, "copy_file().in_file");
-
-            if (bt_stat(src, &stats) == 0)
-                bt_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-            else
-            {
-                LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                        logger_stringf("Failed to Copy File Permissions '%s' -> '%s', 'bt_stat()' Failed\n", src, str_dst));
-                return build_err;
-            }
             break;
 
         case FILE_TYPE_LNK:
-            if (readlink(src, str_lnk, PATH_CAP - 1) < 1)
-            {
-                LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
-                        logger_stringf("Failed to Copy Symlink '%s' -> '%s'\n", src, str_dst));
+            if (copy_symlink_internal(src, dst) != ERR_SUCCESS)
                 return build_err;
-            }
-
-            str_lnk[strnlen(str_lnk, PATH_CAP - 1)] = '\0';
-
-            if (is_file_exists(str_dst, FALSE) == ERR_SUCCESS)
-                remove(str_dst);
-
-            symlink(str_lnk, str_dst);
-
-            LOGTRACE(FALSE,
-                    logger_stringf("Symlink Copied '%s' -> '%s'\n", src, str_dst));
-
-            if (bt_stat(src, &stats) == 0)
-                bt_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-            else
-            {
-                LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                        logger_stringf("Failed to Copy File Permissions '%s' -> '%s', 'bt_stat()' Failed\n", src, str_dst));
-                return build_err;
-            }
             break;
     }
-
-    apply_file_stats_internal(str_dst, &stats);
 
     build_err = ERR_SUCCESS;
     return build_err;
@@ -588,7 +278,6 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
     str in_dir[PATH_CAP] = {0};
     str out_dir[PATH_CAP] = {0};
     u64 i = 0;
-    struct stat stats = {0};
 
     if (is_dir_exists(src, TRUE) != ERR_SUCCESS)
         return build_err;
@@ -635,13 +324,8 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
     LOGTRACE(FALSE,
             logger_stringf("Directory Copied '%s' -> '%s'\n", src, str_dst));
 
-    if (bt_stat(str_src, &stats) == 0)
-        bt_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-    else
-        LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                logger_stringf("Failed to Copy Directory Permissions '%s' -> '%s', 'bt_stat()' Failed\n", str_src, str_dst));
-
-    apply_file_stats_internal(str_dst, &stats);
+    if (apply_file_stats_internal(str_src, str_dst) != ERR_SUCCESS)
+        return build_err;
 
     build_err = ERR_SUCCESS;
     return build_err;
