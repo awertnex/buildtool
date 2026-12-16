@@ -167,6 +167,8 @@ extern u32 get_path_bin_root_internal(str *path);
  *  @param cmd command and args to execute.
  *  @param cmd_name command name (for logging).
  *
+ *  @remark assumes command's exit success to be 0.
+ *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 exec(bt_buf *cmd, str *cmd_name);
