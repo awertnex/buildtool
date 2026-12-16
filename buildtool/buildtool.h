@@ -24,153 +24,6 @@
  *  SOFTWARE.
  */
 
-/* ---- section: changelog -------------------------------------------------- */
-
-/*  v1.9.0 (2026 12 03):
- *      - (2026 12 03): add function `make_symlink()`, with 'overwrite' option.
- *      - (2026 07 11): add missing function `retract_path()`.
- */
-
-/*  v1.8.7 (2026 06 07):
- *      - (2026 06 07): fix version, because I released too quickly to check.
- */
-
-/*  v1.8.6 (2026 06 07):
- *      - (2026 06 07): make function `copy_dir()` copy contents or dir itself
- *                      into destination based on whether destination exists or
- *                      not, so a directory copied with the same name as a
- *                      directory inside it won't place it inside that
- *                      directory.
- */
-
-/*  v1.8.5 (2026 06 07):
- *      - (2026 06 07): tidy code-base.
- *      - (2026 06 07): change all "_<name>" symbol names to "<name>_internal".
- *      - (2026 06 07): change type `_buf` to `bt_buf`.
- *      - (2026 06 07): change `printf()` calls to `fprintf()` calls and print
- *                      everything to `stderr`.
- *      - (2026 06 07): make function `copy_dir()` copy empty directories.
- *      - (2026 06 07): remove headers 'limits.h' and 'linux/limits.h',
- *                      use new limits `NAME_CAP` and `PATH_CAP` instead.
- *      - (2026 06 07): make function `build_init()` copy all arguments passed
- *                      so the build command can survive self-rebuild.
- *      - (2026 06 07): first stable version.
- */
-
-/*  v1.8.4-beta (2026 04 29):
- *      - (2026 04 29): Add debug mode for buildtool (via command "btdebug")
- */
-
-/*  v1.8.3-beta (2026 04 29):
- *      - (2026 04 29): Add log level 'SUCCESS'
- *      - (2026 04 29): Add parameter `should_rebuild` to function
- *                      `self_rebuild()` to enable/disable building software
- *                      after building self
- *      - (2026 04 29): Fix C89 pedantic errors:
- *          - variadic macros (logger macros such as `LOGINFO()` etc..)
- */
-
-/*  v1.8.2-beta (2026 02 06):
- *      - (2026 02 06): Add cflag `-Wpedantic` in function `self_rebuild()`
- *      - (2026 02 06): Add `NULL` termination to function `cmd_exec()`:
- *          - if `NULL` encountered, no further arguments will be processed
- *          - if parameter `n` is 0, the function will run till `NULL` is
- *            encountered
- */
-
-/*  v1.8.1-beta (2026 01 30):
- *      - (2026 01 30): Patch dumb error at `copy_file()`: passing
- *                      `strlen(in_file)` instead of `len`, which made things
- *                      explode
- */
-
-/*  v1.8.0-beta (2026 01 30):
- *      - (2026 01 30): Make functions `cmd_show()` and `cmd_raw()` print only
- *                      once per build
- *      - (2026 01 30): Add `show` and `raw` to function `cmd_fail()` to show
- *                      build command even if failure
- *      - (2026 01 30): Move functions `make_dir()` and `change_dir()`
- *                      implementations to file `platform.h`
- *      - (2026 01 30): Add `bt_mkdir()`, `bt_chdir()`, `bt_stat()` and
- *                      `bt_chmod()` for platform abstraction
- *      - (2026 01 30): Treat symlinks as files in function `is_file_exists()`
- *      - (2026 01 30): Use proper error-handling for function `readlink()` in
- *                      function `get_path_bin_root()`
- *      - (2026 01 30): Truncate string buffer in function `get_path_bin_root()`
- *      - (2026 01 30): Preserve symlinks when using `copy_file()` and
- *                      `copy_dir()`
- *      - (2026 01 29): Add function `get_file_type()`
- *      - (2026 01 29): Add file `TASKS.md`
- */
-
-/*  v1.7.0-beta (2026 Jan 29):
- *      - Change `COMPILER` 'gcc' -> 'cc'
- *      - Add guards around copying `tv_nsec` in `copy_dir()` and `copy_file()`
- *      - Improve windows support, just a little bit, it's still shit
- *      - Initialize all uninitialized values in file 'internal/platform.h'
- */
-
-/*  v1.6.2 (2026 Jan 28):
- *      - `copy_dir()` bug fix and new features:
- *          - Fix parameter `contents_only` not working
- *          - Copy directory permissions
- *          - Copy directory access and modification times
- *      - Add error code `ERR_FILE_STAT_FAIL`
- *      - New `copy_file()` features:
- *          - Copy file permissions
- *          - Copy file access and modification times
- */
-
-/*  v1.6.1 (2026 Jan 24):
- *      - Fix segfault when copying file into destination that's a directory without
- *        specifying the destination file name
- *      - Add function 'get_base_name()' to get base name of a path
- */
-
-/*  v1.6 (2026 Jan 24):
- *      - Remove auto-allocation for '_cmd' in function 'build_init()' so freeing
- *        it isn't mandatory unless 'cmd_push()' is used
- *
- *      - Make function 'cmd_free()' free any cmd, and if NULL, free default cmd
- *        if allocated
- *
- *      - Add example 3: release vs debug builds
- *      - Move license above ifdef guards
- */
-
-/*  v1.5 (2026 Jan 23):
- *      - Make function 'cmd_push()' handle 'NULL' strings safely
- */
-
-/*  v1.4 (2026 Jan 23):
- *      - Remove function 'align_up_u64()', not needed
- *      - Add function 'cmd_init()' that gets called inside 'cmd_push()':
- *          Checks if cmd is initialized, initializes if not
- *      - Fix README.md
- */
-
-/*  v1.3 (2026 Jan 23):
- *      - Change C standard of build tool 'C99' -> 'C89'
- */
-
-/*  v1.2 (2026 Jan 23):
- *      - Add README.md
- *      - Move buildtool files into a bundle directory
- *      - Finalize template file 'build.c'
- */
-
-/*  v1.1 (2026 Jan 23):
- *      - Add intialization for 'cmd' in function 'cmd_push()' if not already intialized
- *      - Add examples:
- *          example1
- *          example2
- *      - Fix function 'mem_alloc_buf()' not checking if 'buf' is already allocated
- */
-
-/*  v1.0 (2026 Jan 23):
- *      - Initial Commit
- */
-
 /* ---- section: examples --------------------------------------------------- */
 
 /*  example 1: a single command.
@@ -307,7 +160,7 @@
 #define BUILDTOOL_VERSION_MAJOR 1
 #define BUILDTOOL_VERSION_MINOR 9
 #define BUILDTOOL_VERSION_PATCH 0
-#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
+#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_DEV
 
 #define COMPILER "cc"EXE
 #define CMD_MEMB 64
@@ -445,6 +298,7 @@ static void print_version(void);
 
 u32 build_init(int argc, char **argv, const str *build_src_name, const str *build_bin_name)
 {
+    str str_ext[ID_CAP] = {0};
     int i = 0;
 
     if (find_token("help", argc, argv))
@@ -479,12 +333,17 @@ u32 build_init(int argc, char **argv, const str *build_src_name, const str *buil
         log_level_max = LOGLEVEL_TRACE;
     }
 
+#ifdef PLATFORM_WIN
+    if (strncmp(build_bin_name + strlen(build_bin_name) - 4, ".exe\0", 5))
+        snprintf(str_ext, ID_CAP, "%s", ".exe");
+#endif /* PLATFORM_WIN */
+
     snprintf(str_build_src, CMD_SIZE, "%s", build_src_name);
     posix_slash(str_build_src);
 
-    snprintf(str_build_bin, CMD_SIZE, "%s", build_bin_name);
-    snprintf(str_build_bin_new, CMD_SIZE, "%s_new", build_bin_name);
-    snprintf(str_build_bin_old, CMD_SIZE, "%s_old", build_bin_name);
+    snprintf(str_build_bin, CMD_SIZE, "%s%s", build_bin_name, str_ext);
+    snprintf(str_build_bin_new, CMD_SIZE, "%s_new%s", build_bin_name, str_ext);
+    snprintf(str_build_bin_old, CMD_SIZE, "%s_old%s", build_bin_name, str_ext);
 
     if (flag & FLAG_SELF_BUILD_DEBUG || find_token("self", argc, argv))
     {
@@ -802,5 +661,162 @@ void print_version(void)
             BUILDTOOL_VERSION_BUILD);
     _exit(ERR_SUCCESS);
 }
+
+/* ---- section: changelog -------------------------------------------------- */
+
+/*  v1.9.0-dev (current):
+ *      - (2026 12 16): add dynamic extension addition to build bin file name
+ *                      for windows.
+ *      - (2026 12 16): make `copy_dir()` for windows.
+ *      - (2026 12 16): make `copy_file()` for windows.
+ *      - (2026 12 15): put changelog at the bottom of `buildtool.h`.
+ *      - (2026 12 15): improve windows support.
+ *      - (2026 12 15): remove macro `bt_chdir`.
+ */
+
+/*  v1.9.0 (2026 12 03):
+ *      - (2026 12 03): add function `make_symlink()`, with 'overwrite' option.
+ *      - (2026 07 11): add missing function `retract_path()`.
+ */
+
+/*  v1.8.7 (2026 06 07):
+ *      - (2026 06 07): fix version, because I released too quickly to check.
+ */
+
+/*  v1.8.6 (2026 06 07):
+ *      - (2026 06 07): make function `copy_dir()` copy contents or dir itself
+ *                      into destination based on whether destination exists or
+ *                      not, so a directory copied with the same name as a
+ *                      directory inside it won't place it inside that
+ *                      directory.
+ */
+
+/*  v1.8.5 (2026 06 07):
+ *      - (2026 06 07): tidy code-base.
+ *      - (2026 06 07): change all "_<name>" symbol names to "<name>_internal".
+ *      - (2026 06 07): change type `_buf` to `bt_buf`.
+ *      - (2026 06 07): change `printf()` calls to `fprintf()` calls and print
+ *                      everything to `stderr`.
+ *      - (2026 06 07): make function `copy_dir()` copy empty directories.
+ *      - (2026 06 07): remove headers 'limits.h' and 'linux/limits.h',
+ *                      use new limits `NAME_CAP` and `PATH_CAP` instead.
+ *      - (2026 06 07): make function `build_init()` copy all arguments passed
+ *                      so the build command can survive self-rebuild.
+ *      - (2026 06 07): first stable version.
+ */
+
+/*  v1.8.4-beta (2026 04 29):
+ *      - (2026 04 29): Add debug mode for buildtool (via command "btdebug")
+ */
+
+/*  v1.8.3-beta (2026 04 29):
+ *      - (2026 04 29): Add log level 'SUCCESS'
+ *      - (2026 04 29): Add parameter `should_rebuild` to function
+ *                      `self_rebuild()` to enable/disable building software
+ *                      after building self
+ *      - (2026 04 29): Fix C89 pedantic errors:
+ *          - variadic macros (logger macros such as `LOGINFO()` etc..)
+ */
+
+/*  v1.8.2-beta (2026 02 06):
+ *      - (2026 02 06): Add cflag `-Wpedantic` in function `self_rebuild()`
+ *      - (2026 02 06): Add `NULL` termination to function `cmd_exec()`:
+ *          - if `NULL` encountered, no further arguments will be processed
+ *          - if parameter `n` is 0, the function will run till `NULL` is
+ *            encountered
+ */
+
+/*  v1.8.1-beta (2026 01 30):
+ *      - (2026 01 30): Patch dumb error at `copy_file()`: passing
+ *                      `strlen(in_file)` instead of `len`, which made things
+ *                      explode
+ */
+
+/*  v1.8.0-beta (2026 01 30):
+ *      - (2026 01 30): Make functions `cmd_show()` and `cmd_raw()` print only
+ *                      once per build
+ *      - (2026 01 30): Add `show` and `raw` to function `cmd_fail()` to show
+ *                      build command even if failure
+ *      - (2026 01 30): Move functions `make_dir()` and `change_dir()`
+ *                      implementations to file `platform.h`
+ *      - (2026 01 30): Add `bt_mkdir()`, `bt_chdir()`, `bt_stat()` and
+ *                      `bt_chmod()` for platform abstraction
+ *      - (2026 01 30): Treat symlinks as files in function `is_file_exists()`
+ *      - (2026 01 30): Use proper error-handling for function `readlink()` in
+ *                      function `get_path_bin_root()`
+ *      - (2026 01 30): Truncate string buffer in function `get_path_bin_root()`
+ *      - (2026 01 30): Preserve symlinks when using `copy_file()` and
+ *                      `copy_dir()`
+ *      - (2026 01 29): Add function `get_file_type()`
+ *      - (2026 01 29): Add file `TASKS.md`
+ */
+
+/*  v1.7.0-beta (2026 Jan 29):
+ *      - Change `COMPILER` 'gcc' -> 'cc'
+ *      - Add guards around copying `tv_nsec` in `copy_dir()` and `copy_file()`
+ *      - Improve windows support, just a little bit, it's still shit
+ *      - Initialize all uninitialized values in file 'internal/platform.h'
+ */
+
+/*  v1.6.2 (2026 Jan 28):
+ *      - `copy_dir()` bug fix and new features:
+ *          - Fix parameter `contents_only` not working
+ *          - Copy directory permissions
+ *          - Copy directory access and modification times
+ *      - Add error code `ERR_FILE_STAT_FAIL`
+ *      - New `copy_file()` features:
+ *          - Copy file permissions
+ *          - Copy file access and modification times
+ */
+
+/*  v1.6.1 (2026 Jan 24):
+ *      - Fix segfault when copying file into destination that's a directory without
+ *        specifying the destination file name
+ *      - Add function 'get_base_name()' to get base name of a path
+ */
+
+/*  v1.6 (2026 Jan 24):
+ *      - Remove auto-allocation for '_cmd' in function 'build_init()' so freeing
+ *        it isn't mandatory unless 'cmd_push()' is used
+ *
+ *      - Make function 'cmd_free()' free any cmd, and if NULL, free default cmd
+ *        if allocated
+ *
+ *      - Add example 3: release vs debug builds
+ *      - Move license above ifdef guards
+ */
+
+/*  v1.5 (2026 Jan 23):
+ *      - Make function 'cmd_push()' handle 'NULL' strings safely
+ */
+
+/*  v1.4 (2026 Jan 23):
+ *      - Remove function 'align_up_u64()', not needed
+ *      - Add function 'cmd_init()' that gets called inside 'cmd_push()':
+ *          Checks if cmd is initialized, initializes if not
+ *      - Fix README.md
+ */
+
+/*  v1.3 (2026 Jan 23):
+ *      - Change C standard of build tool 'C99' -> 'C89'
+ */
+
+/*  v1.2 (2026 Jan 23):
+ *      - Add README.md
+ *      - Move buildtool files into a bundle directory
+ *      - Finalize template file 'build.c'
+ */
+
+/*  v1.1 (2026 Jan 23):
+ *      - Add intialization for 'cmd' in function 'cmd_push()' if not already intialized
+ *      - Add examples:
+ *          example1
+ *          example2
+ *      - Fix function 'mem_alloc_buf()' not checking if 'buf' is already allocated
+ */
+
+/*  v1.0 (2026 Jan 23):
+ *      - Initial Commit
+ */
 
 #endif /* BUILDTOOL_H */

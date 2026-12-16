@@ -42,23 +42,58 @@
 
 /* ---- section: implementation --------------------------------------------- */
 
-void apply_file_stats_internal(const str *path, struct stat *stats)
+u32 apply_file_stats_internal(const str *src, const str *dst)
 {
-    struct timespec ts[2] = {0};
+    (void)src;
+    (void)dst;
+    return ERR_SUCCESS;
+}
 
-    if (stats->st_atime == 0)
-        stats->st_atime = 1;
-    else if (stats->st_atime >= 1000000000L)
-        stats->st_atime = 1000000000L - 1;
+u32 copy_file_internal(const str *src, const str *dst)
+{
+    LPCSTR in_file = src;
+    LPCSTR out_file = dst;
+    DWORD err = 0;
 
-    if (stats->st_mtime == 0)
-        stats->st_mtime = 1;
-    else if (stats->st_mtime >= 1000000000L)
-        stats->st_mtime = 1000000000L - 1;
+    if (!CopyFileA(in_file, out_file, FALSE))
+    {
+        err = GetLastError();
+        if (err == ERROR_FILE_NOT_FOUND)
+        {
+            LOGERROR(ERR_FILE_COPY_FAIL, FALSE,
+                    logger_stringf("Failed to Copy File '%s' -> '%s', File Not Found\n", src, dst));
+        }
+        else
+        {
+            LOGERROR(ERR_FILE_COPY_FAIL, FALSE,
+                    logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, dst));
+        }
+        return build_err;
+    }
 
-    ts[0] = stats->st_atime;
-    ts[1] = stats->st_mtime;
-    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+    LOGTRACE(FALSE,
+            logger_stringf("File Copied '%s' -> '%s'\n", src, dst));
+
+    build_err = ERR_SUCCESS;
+    return build_err;
+}
+
+u32 copy_symlink_internal(const str *src, const str *dst)
+{
+    LOGWARNING(ERR_SYMLINK_COPY_FAIL,
+            TRUE,
+            "Failed to Copy Symlink, Symlink Not Supported on Platform: Windows\n");
+    (void)src;
+    (void)dst;
+    return build_err;
+}
+
+u32 make_symlink(const str *from, const str *to, b8 overwrite)
+{
+    LOGWARNING(ERR_SYMLINK_CREATE_FAIL,
+            TRUE,
+            "Failed to Create Symlink, Symlink Not Supported on Platform: Windows\n");
+    return build_err;
 }
 
 u32 get_path_absolute_internal(const str *path, str *path_real)

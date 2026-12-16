@@ -114,13 +114,41 @@ extern u64 get_file_contents(const str *name, void **dst, u64 size, b8 terminate
 extern bt_buf get_dir_contents(const str *name);
 
 /**
+ *  @brief apply `src` metadata and permissions to `dst`.
+ *
  *  @internal
  *
  *  implemented in `platform_<PLATFORM>.h`.
  *
- *  @brief apply stats at `stats` to file at `path`.
+ *  @return non-zero on failure and @ref build_err is set accordingly.
  */
-extern void apply_file_stats_internal(const str *path, struct stat *stats);
+extern u32 apply_file_stats_internal(const str *src, const str *dst);
+
+/**
+ *  @brief copy `src` into `dst`, preserve permissions and modification time.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
+ *
+ *  @remark can overwrite files and symlinks.
+ *
+ *  @return non-zero on failure and @ref build_err is set accordingly.
+ */
+u32 copy_file_internal(const str *src, const str *dst);
+
+/**
+ *  @brief copy symilnk `src` into `dst`, preserve permissions and modification time.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
+ *
+ *  @remark can overwrite files and symlinks.
+ *
+ *  @return non-zero on failure and @ref build_err is set accordingly.
+ */
+u32 copy_symlink_internal(const str *src, const str *dst);
 
 /**
  *  @brief copy `src` into `dst`, preserve permissions and modification time.
@@ -202,7 +230,11 @@ u32 is_file_exists(const str *name, b8 log)
     struct stat stats = {0};
     if (bt_stat(name, &stats) == 0)
     {
+#if PLATFORM_LINUX
         if (S_ISREG(stats.st_mode) || S_ISLNK(stats.st_mode))
+#else
+        if (S_ISREG(stats.st_mode))
+#endif /* PLATFORM_LINUX */
             build_err = ERR_SUCCESS;
         else
         {
@@ -298,38 +330,10 @@ u32 make_dir(const str *path)
 
 int change_dir(const str *path)
 {
-    int success = bt_chdir(path);
+    int success = chdir(path);
     LOGTRACE(TRUE,
             logger_stringf("Working Directory Changed to '%s'\n", path));
     return success;
-}
-
-u32 make_symlink(const str *from, const str *to, b8 overwrite)
-{
-    if (overwrite && is_file_exists(to, FALSE) == ERR_SUCCESS)
-        remove(to);
-
-    if (symlink(from, to) == 0)
-    {
-        LOGTRACE(FALSE,
-                logger_stringf("Symlink Created '%s' -> '%s'\n", from, to));
-        build_err = ERR_SUCCESS;
-        return build_err;
-    }
-
-    switch (errno)
-    {
-        case EEXIST:
-            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
-                    logger_stringf("Failed to Create Symlink '%s' -> '%s', Symlink Already Exists\n", from, to));
-            break;
-
-        default:
-            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
-                    logger_stringf("Failed to Create Symlink '%s' -> '%s'\n", from, to));
-    }
-
-    return build_err;
 }
 
 u32 get_file_type(const str *name, u32 *type)
@@ -339,8 +343,10 @@ u32 get_file_type(const str *name, u32 *type)
     {
         if (S_ISREG(stats.st_mode))
             *type = FILE_TYPE_REG;
+#if PLATFORM_LINUX
         else if (S_ISLNK(stats.st_mode))
             *type = FILE_TYPE_LNK;
+#endif /* PLATFORM_LINUX */
         else if (S_ISDIR(stats.st_mode))
             *type = FILE_TYPE_DIR;
         else if (S_ISCHR(stats.st_mode))
@@ -488,12 +494,7 @@ cleanup:
 u32 copy_file(const str *src, const str *dst)
 {
     str str_dst[PATH_CAP] = {0};
-    str str_lnk[PATH_CAP] = {0}; /* if is symlink, store symlink's link in this buffer */
-    str *in_file = NULL;
-    FILE *out_file = NULL;
-    u64 len = 0;
     u32 file_type = 0;
-    struct stat stats = {0};
 
     if (is_file_exists(src, TRUE) != ERR_SUCCESS)
             return build_err;
@@ -513,68 +514,15 @@ u32 copy_file(const str *src, const str *dst)
     switch (file_type)
     {
         case FILE_TYPE_REG:
-            if ((out_file = fopen(str_dst, "wb")) == NULL)
-            {
-                LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
-                        logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, str_dst));
+            if (copy_file_internal(src, dst) != ERR_SUCCESS)
                 return build_err;
-            }
-
-            len = get_file_contents(src, (void*)&in_file, 1, FALSE);
-            if (build_err != ERR_SUCCESS || !in_file)
-            {
-                fclose(out_file);
-                return build_err;
-            }
-
-            fwrite(in_file, 1, len, out_file);
-
-            LOGTRACE(FALSE,
-                    logger_stringf("File Copied '%s' -> '%s'\n", src, str_dst));
-
-            fclose(out_file);
-            mem_free((void*)&in_file, len, "copy_file().in_file");
-
-            if (bt_stat(src, &stats) == 0)
-                bt_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-            else
-            {
-                LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                        logger_stringf("Failed to Copy File Permissions '%s' -> '%s', 'bt_stat()' Failed\n", src, str_dst));
-                return build_err;
-            }
             break;
 
         case FILE_TYPE_LNK:
-            if (readlink(src, str_lnk, PATH_CAP - 1) < 1)
-            {
-                LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
-                        logger_stringf("Failed to Copy Symlink '%s' -> '%s'\n", src, str_dst));
+            if (copy_symlink_internal(src, dst) != ERR_SUCCESS)
                 return build_err;
-            }
-
-            str_lnk[strnlen(str_lnk, PATH_CAP - 1)] = '\0';
-
-            if (is_file_exists(str_dst, FALSE) == ERR_SUCCESS)
-                remove(str_dst);
-
-            symlink(str_lnk, str_dst);
-
-            LOGTRACE(FALSE,
-                    logger_stringf("Symlink Copied '%s' -> '%s'\n", src, str_dst));
-
-            if (bt_stat(src, &stats) == 0)
-                bt_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-            else
-            {
-                LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                        logger_stringf("Failed to Copy File Permissions '%s' -> '%s', 'bt_stat()' Failed\n", src, str_dst));
-                return build_err;
-            }
             break;
     }
-
-    apply_file_stats_internal(str_dst, &stats);
 
     build_err = ERR_SUCCESS;
     return build_err;
@@ -588,7 +536,6 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
     str in_dir[PATH_CAP] = {0};
     str out_dir[PATH_CAP] = {0};
     u64 i = 0;
-    struct stat stats = {0};
 
     if (is_dir_exists(src, TRUE) != ERR_SUCCESS)
         return build_err;
@@ -635,13 +582,8 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
     LOGTRACE(FALSE,
             logger_stringf("Directory Copied '%s' -> '%s'\n", src, str_dst));
 
-    if (bt_stat(str_src, &stats) == 0)
-        bt_chmod(str_dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-    else
-        LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                logger_stringf("Failed to Copy Directory Permissions '%s' -> '%s', 'bt_stat()' Failed\n", str_src, str_dst));
-
-    apply_file_stats_internal(str_dst, &stats);
+    if (apply_file_stats_internal(str_src, str_dst) != ERR_SUCCESS)
+        return build_err;
 
     build_err = ERR_SUCCESS;
     return build_err;

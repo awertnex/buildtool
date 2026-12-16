@@ -88,6 +88,8 @@
 #define ERR_READ_LINK_FAIL              4154
 #define ERR_DIR_EMPTY                   4155
 #define ERR_SYMLINK_CREATE_FAIL         4156
+#define ERR_SYMLINK_COPY_FAIL           4157
+#define ERR_FILE_COPY_FAIL              4158
 
 /**
  *  @brief global variable for build-specific error codes.
