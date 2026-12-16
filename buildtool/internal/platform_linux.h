@@ -59,7 +59,7 @@ u32 apply_file_stats_internal(const str *src, const str *dst)
 
     ts[0] = stats.st_atim;
     ts[1] = stats.st_mtim;
-    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+    utimensat(AT_FDCWD, dst, ts, AT_SYMLINK_NOFOLLOW);
 }
 
 u32 copy_file_internal(const str *src, const str *dst)
@@ -89,15 +89,6 @@ u32 copy_file_internal(const str *src, const str *dst)
 
     fclose(out_file);
     mem_free((void*)&in_file, len, "copy_file().in_file");
-
-    if (bt_stat(src, &stats) == 0)
-        bt_chmod(dst, stats.st_mode & (S_IRWXU | S_IRWXG | S_IRWXO));
-    else
-    {
-        LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
-                logger_stringf("Failed to Copy File Permissions '%s' -> '%s', 'bt_stat()' Failed\n", src, dst));
-        return build_err;
-    }
 
     if (apply_file_stats_internal(src, dst) != ERR_SUCCESS)
         return build_err;
