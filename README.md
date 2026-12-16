@@ -1,4 +1,4 @@
-# Buildtool - v1.8.7-dev
+# Buildtool - v1.10.1
 
 **A build tool written in C89, built in C89, builds C.**
 

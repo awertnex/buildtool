@@ -159,7 +159,7 @@
 
 #define BUILDTOOL_VERSION_MAJOR 1
 #define BUILDTOOL_VERSION_MINOR 10
-#define BUILDTOOL_VERSION_PATCH 1
+#define BUILDTOOL_VERSION_PATCH 2
 #define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
 
 #ifdef PLATFORM_WIN
@@ -668,6 +668,10 @@ void print_version(void)
 }
 
 /* ---- section: changelog -------------------------------------------------- */
+
+/*  v1.10.2 (2026 12 16):
+ *      - (2026 12 16): meaningless version, fix typos.
+ */
 
 /*  v1.10.1 (2026 12 16):
  *      - (2026 12 16): change windows compiler 'cc.exe' -> 'gcc.exe'.
