@@ -46,18 +46,43 @@ u32 apply_file_stats_internal(const str *src, const str *dst)
 {
     (void)src;
     (void)dst;
-    return build_err;
+    return ERR_SUCCESS;
 }
 
 u32 copy_file_internal(const str *src, const str *dst)
 {
-    (void)src;
-    (void)dst;
+    LPCSTR in_file = src;
+    LPCSTR out_file = dst;
+    DWORD err = 0;
+
+    if (!CopyFileA(in_file, out_file, FALSE))
+    {
+        err = GetLastError();
+        if (err == ERROR_FILE_NOT_FOUND)
+        {
+            LOGERROR(ERR_FILE_COPY_FAIL, FALSE,
+                    logger_stringf("Failed to Copy File '%s' -> '%s', File Not Found\n", src, dst));
+        }
+        else
+        {
+            LOGERROR(ERR_FILE_COPY_FAIL, FALSE,
+                    logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, dst));
+        }
+        return build_err;
+    }
+
+    LOGTRACE(FALSE,
+            logger_stringf("File Copied '%s' -> '%s'\n", src, dst));
+
+    build_err = ERR_SUCCESS;
     return build_err;
 }
 
 u32 copy_symlink_internal(const str *src, const str *dst)
 {
+    LOGWARNING(ERR_SYMLINK_COPY_FAIL,
+            TRUE,
+            "Failed to Copy Symlink, Symlink Not Supported on Platform: Windows\n");
     (void)src;
     (void)dst;
     return build_err;

@@ -298,6 +298,7 @@ static void print_version(void);
 
 u32 build_init(int argc, char **argv, const str *build_src_name, const str *build_bin_name)
 {
+    str str_ext[ID_CAP] = {0};
     int i = 0;
 
     if (find_token("help", argc, argv))
@@ -332,12 +333,17 @@ u32 build_init(int argc, char **argv, const str *build_src_name, const str *buil
         log_level_max = LOGLEVEL_TRACE;
     }
 
+#ifdef PLATFORM_WIN
+    if (strncmp(build_bin_name + strlen(build_bin_name) - 4, ".exe\0", 5))
+        snprintf(str_ext, ID_CAP, "%s", ".exe");
+#endif /* PLATFORM_WIN */
+
     snprintf(str_build_src, CMD_SIZE, "%s", build_src_name);
     posix_slash(str_build_src);
 
-    snprintf(str_build_bin, CMD_SIZE, "%s", build_bin_name);
-    snprintf(str_build_bin_new, CMD_SIZE, "%s_new", build_bin_name);
-    snprintf(str_build_bin_old, CMD_SIZE, "%s_old", build_bin_name);
+    snprintf(str_build_bin, CMD_SIZE, "%s%s", build_bin_name, str_ext);
+    snprintf(str_build_bin_new, CMD_SIZE, "%s_new%s", build_bin_name, str_ext);
+    snprintf(str_build_bin_old, CMD_SIZE, "%s_old%s", build_bin_name, str_ext);
 
     if (flag & FLAG_SELF_BUILD_DEBUG || find_token("self", argc, argv))
     {
@@ -659,6 +665,10 @@ void print_version(void)
 /* ---- section: changelog -------------------------------------------------- */
 
 /*  v1.9.0-dev (current):
+ *      - (2026 12 16): add dynamic extension addition to build bin file name
+ *                      for windows.
+ *      - (2026 12 16): make `copy_dir()` for windows.
+ *      - (2026 12 16): make `copy_file()` for windows.
  *      - (2026 12 15): put changelog at the bottom of `buildtool.h`.
  *      - (2026 12 15): improve windows support.
  *      - (2026 12 15): remove macro `bt_chdir`.
