@@ -71,7 +71,7 @@ u32 copy_file_internal(const str *src, const str *dst)
     if ((out_file = fopen(dst, "wb")) == NULL)
     {
         LOGERROR(ERR_FILE_OPEN_FAIL, FALSE,
-                logger_stringf("Failed to Copy File '%s' -> '%s'\n", src, dst));
+                logger_stringf("Failed to Copy File '%s' -> '%s', `fopen()` Failed\n", src, dst));
         return build_err;
     }
 
