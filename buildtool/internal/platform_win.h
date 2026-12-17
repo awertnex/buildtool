@@ -128,7 +128,7 @@ u32 get_path_bin_root_internal(str *path)
 
 u32 exec(bt_buf *cmd, str *cmd_name)
 {
-    int exit_code = !_spawnvp(_P_WAIT, (const str *)cmd->i[0], (const str *const *)cmd->i);
+    int exit_code = _spawnvp(_P_WAIT, (const str *)cmd->i[0], (const str *const *)cmd->i);
 
     if (exit_code == -1)
     {
