@@ -159,8 +159,8 @@
 
 #define BUILDTOOL_VERSION_MAJOR 1
 #define BUILDTOOL_VERSION_MINOR 11
-#define BUILDTOOL_VERSION_PATCH 1
-#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_DEV
+#define BUILDTOOL_VERSION_PATCH 2
+#define BUILDTOOL_VERSION_BUILD BUILDTOOL_VERSION_STABLE
 
 #ifdef PLATFORM_WIN
 #   define COMPILER "gcc"EXE
@@ -668,6 +668,10 @@ void print_version(void)
 }
 
 /* ---- section: changelog -------------------------------------------------- */
+
+/*  v1.11.2 (2026 12 17):
+ *      - (2026 12 17): fix function `exec()` for linux.
+ */
 
 /*  v1.11.1 (2026 12 17):
  *      - (2026 12 17): fix function `exec()` doing the opposite of exit code on
