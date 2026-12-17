@@ -195,7 +195,7 @@ u32 exec(bt_buf *cmd, str *cmd_name)
     }
     else if (pid == 0)
     {
-        execvp((const str*)cmd->i[0], (const str *const *)cmd->i);
+        execvp((const str*)cmd->i[0], (str *const *)cmd->i);
         LOGERROR(ERR_EXEC_FAIL, TRUE,
                 logger_stringf("Failed '%s'\n", cmd_name));
         return build_err;
